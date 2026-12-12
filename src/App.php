@@ -270,6 +270,7 @@ class App extends BaseApp {
                 ],
             ],
             'execute_callback'    => [ $this, 'ability_create_pipe' ],
+            'required_capabilities' => [ 'edit_posts' ],
             'permission_callback' => [ $this, 'can_edit_pipes' ],
             'meta'                => $this->ability_meta( false, false, false, __( 'Create complete workflows with nodes and bindings. Prefer output nodes such as pipes/output-dashboard-list or pipes/output-dashboard-text when the user wants visible WordPress output. Use stable node IDs like search, filter, output; bind downstream inputs to upstream output paths.', 'pipes' ) ),
         ] );
@@ -300,6 +301,7 @@ class App extends BaseApp {
                 ],
             ],
             'execute_callback'    => [ $this, 'ability_update_pipe' ],
+            'required_capabilities' => [ 'edit_posts' ],
             'permission_callback' => [ $this, 'can_edit_pipes' ],
             'meta'                => $this->ability_meta( false, false, false, __( 'Call pipes/get-pipe first unless the user explicitly provides the complete replacement graph. Preserve unrelated workflow behavior and keep graph node order aligned with execution order.', 'pipes' ) ),
         ] );
@@ -1401,9 +1403,12 @@ class App extends BaseApp {
         }
 
         $args['category'] = $args['category'] ?? 'pipes';
-        $args['permission_callback'] = $args['permission_callback'] ?? function() {
-            return current_user_can( 'read' );
-        };
+        if ( ! isset( $args['permission_callback'] ) ) {
+            $args['required_capabilities'] = $args['required_capabilities'] ?? [ 'read' ];
+            $args['permission_callback'] = function() {
+                return current_user_can( 'read' );
+            };
+        }
 
         wp_register_ability( $ability_id, $args );
     }
